@@ -1,6 +1,6 @@
 # Model Parallelism for MNIST Classification
 
-This project trains a fully connected neural network in C using a sequential baseline and a three-stage MPI pipeline. The dataset in `main` is MNIST handwritten digits.
+This project trains a fully connected neural network in C using a sequential baseline and a three-stage MPI pipeline. It uses the MNIST handwritten digit dataset.
 
 ## Model and training
 
@@ -10,7 +10,7 @@ The network has three trainable dense layers:
 784 input pixels -> 256 ReLU -> 128 ReLU -> 10 Softmax outputs
 ```
 
-Images are 28 x 28 pixels, flattened and normalized to [0, 1]. The included IDX dataset has 60,000 training images and 10,000 test images. Both implementations use mini-batch SGD, a batch size of 32, learning rate 0.01, 10 epochs and random seed 42 by default. Loss is cross-entropy and evaluation reports test accuracy.
+Images are 28 x 28 pixels, flattened and normalized to [0, 1]. The IDX dataset has 60,000 training images and 10,000 test images. Both implementations use mini-batch SGD, a batch size of 32, learning rate 0.01, 10 epochs and random seed 42 by default. Loss is cross-entropy and evaluation reports test accuracy.
 
 The MPI program requires exactly three processes:
 
@@ -27,8 +27,18 @@ Each batch is divided into micro-batches of eight. The pipeline performs all for
 Use Linux or WSL with GCC, GNU Make, Open MPI and the C math library. For example, on Ubuntu:
 
 ```sh
-sudo apt install build-essential openmpi-bin libopenmpi-dev
+sudo apt install build-essential openmpi-bin libopenmpi-dev curl gzip
 ```
+
+## Download MNIST
+
+After cloning, run this from the project root before training or benchmarking:
+
+```sh
+bash setup_data.sh
+```
+
+The script downloads and extracts MNIST from the [CVDF mirror](https://github.com/cvdfoundation/mnist#download). It verifies SHA-256 checksums and skips files that are already correct.
 
 The programs expect these files in `data/`:
 
@@ -84,5 +94,5 @@ The older `benchmark/results-20261126-163819/` logs correspond to a different hi
 
 - `sequential/`: sequential training and evaluation implementation.
 - `parallel/`: MPI implementation and micro-batch pipeline.
-- `data/`: MNIST IDX files.
+- `data/`: local MNIST IDX files created by `setup_data.sh`.
 - `benchmark/`: benchmark script and historical run logs.
